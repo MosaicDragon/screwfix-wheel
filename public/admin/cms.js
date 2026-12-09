@@ -47,6 +47,17 @@
 		document.body.appendChild(banner);
 	}
 
+	var CUSTOM_ICONS = {
+		beanie:
+			'M12 2 A2.2 2.2 0 1 0 12 6.4 A2.2 2.2 0 1 0 12 2 Z ' +
+			'M4 15.5 C4 9.8 7.6 6.2 12 6.2 C16.4 6.2 20 9.8 20 15.5 Z ' +
+			'M3 16.5 H21 V21 H3 Z M7.2 17.6 H8.5 V20 H7.2 Z M11.35 17.6 H12.65 V20 H11.35 Z M15.5 17.6 H16.8 V20 H15.5 Z',
+		cap:
+			'M9 4.5 H12 V6 H9 Z ' +
+			'M3 16.2 C3 10.2 6.4 6.2 10.5 6.2 C14.6 6.2 17.5 10.2 17.5 16.2 Z ' +
+			'M2.5 17.2 H21.8 C22.3 17.2 22.5 18.2 21.5 18.8 C19.4 20 15.8 20.2 13 19.2 H2.5 Z',
+	};
+
 	function resolveTextColor(color, textColor) {
 		if (textColor && textColor !== 'auto') return textColor;
 		var hex = (color || '#1D28FF').replace('#', '');
@@ -161,18 +172,36 @@
 											var iconName = (seg && seg.customIcon && seg.customIcon.trim()) || (seg && seg.icon) || 'redeem';
 											var deg = (mid * 180) / Math.PI;
 
+											var customD = CUSTOM_ICONS[iconName];
+											var iconSize = count > 8 ? 18 : 22;
+
 											return h(
 												'g',
 												{ key: idx },
 												h('path', { d: d, fill: fill, stroke: '#FFFFFF', strokeWidth: 2.5 }),
-												h('text', {
-													x: iconPos.x,
-													y: iconPos.y,
-													fill: fg,
-													textAnchor: 'middle',
-													dominantBaseline: 'central',
-													style: { fontFamily: 'Material Symbols Sharp', fontSize: count > 8 ? '18px' : '22px' },
-												}, iconName),
+												customD
+													? h(
+															'g',
+															{
+																transform:
+																	'translate(' +
+																	(iconPos.x - iconSize / 2) +
+																	' ' +
+																	(iconPos.y - iconSize / 2) +
+																	') scale(' +
+																	iconSize / 24 +
+																	')',
+															},
+															h('path', { d: customD, fill: fg, fillRule: 'evenodd' })
+													  )
+													: h('text', {
+															x: iconPos.x,
+															y: iconPos.y,
+															fill: fg,
+															textAnchor: 'middle',
+															dominantBaseline: 'central',
+															style: { fontFamily: 'Material Symbols Sharp', fontSize: iconSize + 'px' },
+													  }, iconName),
 												h('text', {
 													x: labelPos.x,
 													y: labelPos.y,
@@ -211,7 +240,13 @@
 										{ key: idx },
 										h('td', null, String(idx + 1)),
 										h('td', null, h('span', { className: 'cms-swatch', style: { backgroundColor: (seg && seg.color) || '#1D28FF' } }), h('strong', null, (seg && seg.label) || '')),
-										h('td', null, h('span', { className: 'cms-icon' }, iconName)),
+										h('td', null,
+											CUSTOM_ICONS[iconName]
+												? h('svg', { viewBox: '0 0 24 24', width: 20, height: 20, style: { verticalAlign: 'middle' } },
+													h('path', { d: CUSTOM_ICONS[iconName], fill: 'currentColor', fillRule: 'evenodd' })
+												  )
+												: h('span', { className: 'cms-icon' }, iconName)
+										),
 										h('td', null, String(validW)),
 										h('td', null, h('strong', null, pct + '%')),
 										h('td', null, seg && seg.isWin === false ? 'Miss / Try Again' : 'Win')

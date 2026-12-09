@@ -1,3 +1,4 @@
+import { CUSTOM_ICON_PATHS } from './custom-icons';
 import {
 	getIcon,
 	getTextColor,
@@ -103,9 +104,18 @@ function drawWheel(
 		ctx.textAlign = 'center';
 		ctx.textBaseline = 'middle';
 
-		if (!document.fonts || document.fonts.check('600 24px "Material Symbols Sharp"')) {
+		const iconName = getIcon(seg);
+		const customPath = CUSTOM_ICON_PATHS[iconName];
+		if (customPath) {
+			const scale = iconSize / 24;
+			ctx.save();
+			ctx.translate(-iconSize / 2, -iconR - iconSize / 2);
+			ctx.scale(scale, scale);
+			ctx.fill(new Path2D(customPath), 'evenodd');
+			ctx.restore();
+		} else if (!document.fonts || document.fonts.check('600 24px "Material Symbols Sharp"')) {
 			ctx.font = `600 ${iconSize}px "Material Symbols Sharp"`;
-			ctx.fillText(getIcon(seg), 0, -iconR);
+			ctx.fillText(iconName, 0, -iconR);
 		}
 
 		ctx.font = `800 ${fontSize}px "Barlow Condensed", sans-serif`;

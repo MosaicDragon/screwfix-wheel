@@ -47,6 +47,8 @@ collections:
               - { label: "Breakfast / Sausage Roll (bakery_dining)", value: "bakery_dining" }
               - { label: "Breakfast Plate (breakfast_dining)", value: "breakfast_dining" }
               - { label: "Umbrella (umbrella)", value: "umbrella" }
+              - { label: "Beanie Hat (beanie)", value: "beanie" }
+              - { label: "Cap / Hat (cap)", value: "cap" }
               - { label: "Coffee / Hot Drink (local_cafe)", value: "local_cafe" }
               - { label: "Gift / Reward (redeem)", value: "redeem" }
               - { label: "Gift Box / Card (card_giftcard)", value: "card_giftcard" }
