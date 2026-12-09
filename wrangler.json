@@ -1,6 +1,11 @@
 {
 	"name": "screwfix-wheel",
 	"compatibility_date": "2025-10-08",
+	"previews": {
+		"vars": {
+			"GITHUB_CLIENT_ID": "Ov23lidfBOTxipa4tZHN"
+		}
+	},
 	"compatibility_flags": ["nodejs_compat"],
 	"main": "./dist/_worker.js/index.js",
 	"assets": {
@@ -9,6 +14,9 @@
 	},
 	"observability": {
 		"enabled": true
+	},
+	"vars": {
+		"GITHUB_CLIENT_ID": "Ov23lidfBOTxipa4tZHN"
 	},
 	"upload_source_maps": true
 }
