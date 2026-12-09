@@ -1,34 +1,220 @@
 ---
 import { getCollection } from 'astro:content';
-import WheelPage from '../components/WheelPage.astro';
 import type { WheelPreset } from '../lib/wheel-types';
+import '../styles/global.css';
 
 const presetEntries = await getCollection('presets');
 const settingsEntries = await getCollection('settings');
 const settings = settingsEntries[0]?.data ?? {
 	siteTitle: 'Screwfix Spin to Win',
-	swipeHintText: 'Tap the wheel, swipe to spin, or press the button',
-	defaultTermsText: 'One spin per customer. In-store promotion only. While stocks last. T&Cs apply.',
 };
 
-const presets: WheelPreset[] = presetEntries.map((entry) => {
-	const fileSlug = entry.id.replace(/\.json$/i, '');
-	return {
-		slug: fileSlug,
-		...entry.data,
-		urlSlug: (entry.data.urlSlug || fileSlug).toLowerCase(),
-	};
-});
+const reserved = new Set(['admin', 'oauth', 'images', '_astro']);
 
-const defaultPreset = presets.find((p) => p.isDefault) || presets[0];
-if (!defaultPreset) {
-	throw new Error('No wheel presets found in src/content/presets');
-}
+const wheels: WheelPreset[] = presetEntries
+	.map((entry) => {
+		const fileSlug = entry.id.replace(/\.json$/i, '');
+		const urlSlug = (entry.data.urlSlug || fileSlug).trim().toLowerCase();
+		return {
+			slug: fileSlug,
+			...entry.data,
+			urlSlug,
+			description: entry.data.description || 'Placeholder',
+		};
+	})
+	.filter((w) => w.urlSlug && !reserved.has(w.urlSlug))
+	.sort((a, b) => a.urlSlug.localeCompare(b.urlSlug, undefined, { numeric: true }));
 ---
 
-<WheelPage
-	preset={defaultPreset}
-	siteTitle={settings.siteTitle}
-	swipeHintText={settings.swipeHintText}
-	defaultTermsText={settings.defaultTermsText}
-/>
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700&family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@24,600,1,0&display=swap"
+		/>
+		<title>{settings.siteTitle}</title>
+		<style>
+			.index-shell {
+				min-height: 100dvh;
+				display: grid;
+				grid-template-rows: auto 1fr;
+				background: var(--sf-navy);
+			}
+
+			.index-main {
+				width: 100%;
+				max-width: 1080px;
+				margin: 0 auto;
+				padding: clamp(24px, 4vw, 48px) clamp(16px, 3vw, 28px);
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				gap: clamp(20px, 3vh, 32px);
+			}
+
+			.index-intro {
+				text-align: center;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 6px;
+			}
+
+			.index-title {
+				margin: 0;
+				font-family: var(--font-display);
+				font-weight: 800;
+				font-size: clamp(38px, 6vh, 62px);
+				line-height: 0.95;
+				text-transform: uppercase;
+				letter-spacing: 0.02em;
+				color: var(--sf-white);
+			}
+
+			.index-sub {
+				margin: 0;
+				font-size: clamp(14px, 2vh, 18px);
+				font-weight: 600;
+				color: #CBD5E1;
+			}
+
+			.wheel-grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+				gap: clamp(16px, 2.5vw, 24px);
+			}
+
+			.wheel-card {
+				display: flex;
+				flex-direction: column;
+				background: var(--sf-white);
+				text-decoration: none;
+				color: var(--sf-navy);
+				transition: transform 0.14s ease;
+			}
+
+			.wheel-card:hover {
+				transform: translateY(-3px);
+			}
+
+			.wheel-card:active {
+				transform: scale(0.985);
+			}
+
+			.wheel-card-header {
+				background: var(--sf-blue);
+				color: var(--sf-white);
+				padding: 18px 20px;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 12px;
+			}
+
+			.wheel-card-name {
+				margin: 0;
+				font-family: var(--font-display);
+				font-weight: 800;
+				font-size: 34px;
+				line-height: 1;
+				text-transform: uppercase;
+				letter-spacing: 0.03em;
+			}
+
+			.wheel-card-count {
+				background: var(--sf-navy);
+				color: var(--sf-white);
+				padding: 5px 10px;
+				font-family: var(--font-display);
+				font-weight: 700;
+				font-size: 14px;
+				text-transform: uppercase;
+				letter-spacing: 0.04em;
+				white-space: nowrap;
+			}
+
+			.wheel-card-body {
+				flex: 1;
+				padding: 20px;
+				display: flex;
+				flex-direction: column;
+				justify-content: space-between;
+				gap: 18px;
+			}
+
+			.wheel-card-desc {
+				margin: 0;
+				font-size: 16px;
+				line-height: 1.5;
+				color: #334155;
+			}
+
+			.wheel-card-cta {
+				width: 100%;
+				background: var(--sf-red);
+				color: var(--sf-white);
+				font-family: var(--font-display);
+				font-weight: 800;
+				font-size: 22px;
+				letter-spacing: 0.05em;
+				text-transform: uppercase;
+				padding: 12px 18px;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				gap: 8px;
+			}
+
+			.wheel-card:hover .wheel-card-cta {
+				background: var(--sf-red-dark);
+			}
+
+			.wheel-card-cta .material-symbols-sharp {
+				font-size: 22px;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="index-shell">
+			<header class="kiosk-topbar">
+				<div class="brand-group">
+					<img src="/images/screwfix-logo.png" alt="Screwfix" class="brand-logo" />
+				</div>
+				<div class="topbar-headline">SPIN TO WIN</div>
+				<div class="topbar-controls"></div>
+			</header>
+
+			<main class="index-main">
+				<div class="index-intro">
+					<h1 class="index-title">SELECT A PRIZE WHEEL</h1>
+					<p class="index-sub">Choose a version below to launch on this device</p>
+				</div>
+
+				<div class="wheel-grid">
+					{wheels.map((w) => (
+						<a href={`/${w.urlSlug}`} class="wheel-card chamfer-lg">
+							<div class="wheel-card-header">
+								<h2 class="wheel-card-name">{w.name}</h2>
+								<span class="wheel-card-count chamfer-sm">{w.segments.length} SEGMENTS</span>
+							</div>
+							<div class="wheel-card-body">
+								<p class="wheel-card-desc">{w.description}</p>
+								<span class="wheel-card-cta chamfer-md">
+									<span>OPEN {w.name}</span>
+									<span class="material-symbols-sharp" aria-hidden="true">arrow_forward</span>
+								</span>
+							</div>
+						</a>
+					))}
+				</div>
+			</main>
+		</div>
+	</body>
+</html>

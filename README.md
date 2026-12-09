@@ -10,7 +10,7 @@ An Astro + Cloudflare Workers **100% static** tablet spin-to-win wheel applicati
 
 ## Static Routes
 
-- `/` — Default wheel (`V1`)
+- `/` — Wheel selector index linking to every configured wheel version
 - `/v1`, `/v2`, `/v3` — Three preconfigured prize wheel iterations (editable in `/admin`)
 - `/admin` — Hidden Decap CMS editor
 

@@ -97,8 +97,8 @@
 		var PresetPreview = createClass({
 			render: function () {
 				var entry = this.props.entry;
-				var slug = entry.getIn(['data', 'urlSlug']) || entry.get('slug') || 'default';
-				var isDefault = Boolean(entry.getIn(['data', 'isDefault']));
+				var slug = entry.getIn(['data', 'urlSlug']) || entry.get('slug') || 'v1';
+				var description = entry.getIn(['data', 'description']) || '';
 				var name = entry.getIn(['data', 'name']) || 'Untitled Wheel';
 				var headline = entry.getIn(['data', 'headline']) || 'SPIN TO WIN!';
 				var subheadline = entry.getIn(['data', 'subheadline']) || '';
@@ -120,7 +120,7 @@
 				var sliceAngle = count > 0 ? (Math.PI * 2) / count : Math.PI * 2;
 				var firstWin = segments.find(function (s) { return s && s.isWin !== false; }) || segments[0];
 
-				var tabletUrl = window.location.origin + '/' + encodeURIComponent(slug) + (isDefault ? ' (also served at /)' : '');
+				var tabletUrl = window.location.origin + '/' + encodeURIComponent(slug);
 
 				return h(
 					'div',
@@ -130,6 +130,7 @@
 						{ className: 'cms-header-banner' },
 						h('h1', { className: 'cms-title' }, headline),
 						subheadline ? h('p', { className: 'cms-sub' }, subheadline) : null,
+						description ? h('p', { className: 'cms-sub' }, 'Index description: ' + description) : null,
 						h(
 							'div',
 							{ className: 'cms-meta-row' },

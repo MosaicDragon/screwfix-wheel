@@ -11,7 +11,7 @@ collections:
   - name: "presets"
     label: "Wheels (Custom URLs)"
     label_singular: "Wheel"
-    description: "Create and customise spin-to-win wheels. Each wheel builds as a static page at /<urlSlug> (plus the default wheel at /)."
+    description: "Create and customise spin-to-win wheels. Every wheel gets its own static page at /<urlSlug> and appears on the index page /."
     folder: "src/content/presets"
     create: true
     slug: "{{fields.urlSlug}}"
@@ -19,9 +19,9 @@ collections:
     format: "json"
     summary: "/{{fields.urlSlug}} — {{name}} ({{segments.length}} segments)"
     fields:
-      - { label: "Wheel Name", name: "name", widget: "string", hint: "Friendly label shown inside Decap CMS." }
-      - { label: "URL Path (Slug)", name: "urlSlug", widget: "string", pattern: ["^[a-z0-9]+(?:-[a-z0-9]+)*$", "Lowercase letters, numbers, and hyphens only (e.g. trade-day)"], hint: "Creates a static page at /<urlSlug> (e.g. 'trade-day' creates /trade-day, 'summer-promo' creates /summer-promo)." }
-      - { label: "Default Homepage Wheel (/)", name: "isDefault", widget: "boolean", default: false, required: false, hint: "If checked, this wheel is also served at the root URL /." }
+      - { label: "Wheel Name", name: "name", widget: "string", hint: "Friendly label shown on the index page and inside Decap CMS." }
+      - { label: "URL Path (Slug)", name: "urlSlug", widget: "string", pattern: ["^[a-z0-9]+(?:-[a-z0-9]+)*$", "Lowercase letters, numbers, and hyphens only (e.g. v1, trade-day)"], hint: "Creates a static page at /<urlSlug> (e.g. 'v1' creates /v1)." }
+      - { label: "Brief Description (shown on index page)", name: "description", widget: "text", default: "Placeholder", required: false }
       - { label: "Wheel Headline", name: "headline", widget: "string", default: "SPIN TO WIN!" }
       - { label: "Subheadline (optional)", name: "subheadline", widget: "string", required: false }
       - { label: "Spin Button Text", name: "buttonLabel", widget: "string", default: "SPIN THE WHEEL" }

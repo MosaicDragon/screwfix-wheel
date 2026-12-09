@@ -20,6 +20,7 @@ const presets = defineCollection({
 	schema: z.object({
 		name: z.string().min(1),
 		urlSlug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional().default(''),
+		description: z.string().optional().default('Placeholder'),
 		isDefault: z.boolean().default(false),
 		headline: z.string().default('SPIN TO WIN!'),
 		subheadline: z.string().optional().default(''),

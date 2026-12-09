@@ -15,6 +15,7 @@ export interface WheelSegment {
 export interface WheelPreset {
 	slug: string;
 	urlSlug: string;
+	description: string;
 	name: string;
 	isDefault: boolean;
 	headline: string;
