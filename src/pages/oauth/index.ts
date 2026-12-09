@@ -40,6 +40,7 @@ export const GET: APIRoute = async ({ request, locals }) => {
 			Location: githubAuthUrl.toString(),
 			'Set-Cookie': cookieFlags,
 			'Cache-Control': 'no-store',
+			'X-Robots-Tag': 'noindex, nofollow',
 		},
 	});
 };

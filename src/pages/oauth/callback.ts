@@ -140,6 +140,7 @@ export const GET: APIRoute = async ({ request, locals }) => {
 			'Content-Type': 'text/html; charset=utf-8',
 			'Set-Cookie': clearCookie,
 			'Cache-Control': 'no-store',
+			'X-Robots-Tag': 'noindex, nofollow',
 		},
 	});
 };
