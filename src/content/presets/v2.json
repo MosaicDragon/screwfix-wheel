@@ -1,0 +1,92 @@
+{
+  "name": "V2",
+  "urlSlug": "v2",
+  "isDefault": false,
+  "headline": "SPIN TO WIN!",
+  "subheadline": "Give the wheel a spin for an instant prize",
+  "buttonLabel": "SPIN THE WHEEL",
+  "soundEnabledByDefault": true,
+  "showSoundToggle": true,
+  "autoResetSeconds": 0,
+  "termsText": "One spin per customer. In-store promotion only. While stocks last. T&Cs apply.",
+  "segments": [
+    {
+      "label": "FREE BREAKFAST",
+      "icon": "bakery_dining",
+      "customIcon": "",
+      "weight": 14,
+      "color": "#E31823",
+      "textColor": "#FFFFFF",
+      "isWin": true,
+      "popupTitle": "CONGRATULATIONS!",
+      "popupPrizeHeadline": "You've won a Free Breakfast!",
+      "popupMessage": "Show this screen to a member of the store team to claim your breakfast treat.",
+      "popupButtonText": "CLAIM & RESET"
+    },
+    {
+      "label": "FREE UMBRELLA",
+      "icon": "umbrella",
+      "customIcon": "",
+      "weight": 16,
+      "color": "#1D28FF",
+      "textColor": "#FFFFFF",
+      "isWin": true,
+      "popupTitle": "CONGRATULATIONS!",
+      "popupPrizeHeadline": "You've won a Free Umbrella!",
+      "popupMessage": "Show this screen to a member of the store team to claim your Screwfix umbrella.",
+      "popupButtonText": "CLAIM & RESET"
+    },
+    {
+      "label": "FREE MUG",
+      "icon": "local_cafe",
+      "customIcon": "",
+      "weight": 22,
+      "color": "#FFFFFF",
+      "textColor": "#0B1F3F",
+      "isWin": true,
+      "popupTitle": "CONGRATULATIONS!",
+      "popupPrizeHeadline": "You've won a Screwfix Mug!",
+      "popupMessage": "Show this screen to a member of the store team to claim your mug.",
+      "popupButtonText": "DONE"
+    },
+    {
+      "label": "TBC PRIZE 1",
+      "icon": "redeem",
+      "customIcon": "",
+      "weight": 16,
+      "color": "#F5B800",
+      "textColor": "#0B1F3F",
+      "isWin": true,
+      "popupTitle": "CONGRATULATIONS!",
+      "popupPrizeHeadline": "TBC Prize 1",
+      "popupMessage": "Show this screen to a member of the store team to claim your prize.",
+      "popupButtonText": "DONE"
+    },
+    {
+      "label": "TBC PRIZE 2",
+      "icon": "card_giftcard",
+      "customIcon": "",
+      "weight": 16,
+      "color": "#0B1F3F",
+      "textColor": "#FFFFFF",
+      "isWin": true,
+      "popupTitle": "CONGRATULATIONS!",
+      "popupPrizeHeadline": "TBC Prize 2",
+      "popupMessage": "Show this screen to a member of the store team to claim your prize.",
+      "popupButtonText": "DONE"
+    },
+    {
+      "label": "TBC PRIZE 3",
+      "icon": "emoji_events",
+      "customIcon": "",
+      "weight": 16,
+      "color": "#1D28FF",
+      "textColor": "#FFFFFF",
+      "isWin": true,
+      "popupTitle": "CONGRATULATIONS!",
+      "popupPrizeHeadline": "TBC Prize 3",
+      "popupMessage": "Show this screen to a member of the store team to claim your prize.",
+      "popupButtonText": "DONE"
+    }
+  ]
+}

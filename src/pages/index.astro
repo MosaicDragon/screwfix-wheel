@@ -1,0 +1,34 @@
+---
+import { getCollection } from 'astro:content';
+import WheelPage from '../components/WheelPage.astro';
+import type { WheelPreset } from '../lib/wheel-types';
+
+const presetEntries = await getCollection('presets');
+const settingsEntries = await getCollection('settings');
+const settings = settingsEntries[0]?.data ?? {
+	siteTitle: 'Screwfix Spin to Win',
+	swipeHintText: 'Tap the wheel, swipe to spin, or press the button',
+	defaultTermsText: 'One spin per customer. In-store promotion only. While stocks last. T&Cs apply.',
+};
+
+const presets: WheelPreset[] = presetEntries.map((entry) => {
+	const fileSlug = entry.id.replace(/\.json$/i, '');
+	return {
+		slug: fileSlug,
+		...entry.data,
+		urlSlug: (entry.data.urlSlug || fileSlug).toLowerCase(),
+	};
+});
+
+const defaultPreset = presets.find((p) => p.isDefault) || presets[0];
+if (!defaultPreset) {
+	throw new Error('No wheel presets found in src/content/presets');
+}
+---
+
+<WheelPage
+	preset={defaultPreset}
+	siteTitle={settings.siteTitle}
+	swipeHintText={settings.swipeHintText}
+	defaultTermsText={settings.defaultTermsText}
+/>

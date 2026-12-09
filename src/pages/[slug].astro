@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import WheelPage from '../components/WheelPage.astro';
+import type { WheelPreset } from '../lib/wheel-types';
+
+export async function getStaticPaths() {
+	const presetEntries = await getCollection('presets');
+	const settingsEntries = await getCollection('settings');
+	const settings = settingsEntries[0]?.data ?? {
+		siteTitle: 'Screwfix Spin to Win',
+		swipeHintText: 'Tap the wheel, swipe to spin, or press the button',
+		defaultTermsText: 'One spin per customer. In-store promotion only. While stocks last. T&Cs apply.',
+	};
+
+	const reserved = new Set(['admin', 'oauth', 'images', '_astro']);
+	const seen = new Set<string>();
+
+	return presetEntries
+		.map((entry) => {
+			const fileSlug = entry.id.replace(/\.json$/i, '');
+			const slug = (entry.data.urlSlug || fileSlug).trim().toLowerCase();
+			if (!slug || reserved.has(slug) || seen.has(slug)) return null;
+			seen.add(slug);
+
+			const preset: WheelPreset = {
+				slug: fileSlug,
+				...entry.data,
+				urlSlug: slug,
+			};
+
+			return {
+				params: { slug },
+				props: {
+					preset,
+					siteTitle: settings.siteTitle,
+					swipeHintText: settings.swipeHintText,
+					defaultTermsText: settings.defaultTermsText,
+				},
+			};
+		})
+		.filter((item): item is NonNullable<typeof item> => item !== null);
+}
+
+const { preset, siteTitle, swipeHintText, defaultTermsText } = Astro.props;
+---
+
+<WheelPage
+	preset={preset}
+	siteTitle={siteTitle}
+	swipeHintText={swipeHintText}
+	defaultTermsText={defaultTermsText}
+/>

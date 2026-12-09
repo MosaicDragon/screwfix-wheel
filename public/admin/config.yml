@@ -1,0 +1,114 @@
+backend:
+  name: github
+  repo: MosaicDragon/screwfix-wheel
+  branch: main
+  auth_endpoint: oauth
+
+media_folder: "src/assets/uploads"
+public_folder: "/uploads"
+
+collections:
+  - name: "presets"
+    label: "Wheels (Custom URLs)"
+    label_singular: "Wheel"
+    description: "Create and customise spin-to-win wheels. Each wheel builds as a static page at /<urlSlug> (plus the default wheel at /)."
+    folder: "src/content/presets"
+    create: true
+    slug: "{{fields.urlSlug}}"
+    extension: "json"
+    format: "json"
+    summary: "/{{fields.urlSlug}} — {{name}} ({{segments.length}} segments)"
+    fields:
+      - { label: "Wheel Name", name: "name", widget: "string", hint: "Friendly label shown inside Decap CMS." }
+      - { label: "URL Path (Slug)", name: "urlSlug", widget: "string", pattern: ["^[a-z0-9]+(?:-[a-z0-9]+)*$", "Lowercase letters, numbers, and hyphens only (e.g. trade-day)"], hint: "Creates a static page at /<urlSlug> (e.g. 'trade-day' creates /trade-day, 'summer-promo' creates /summer-promo)." }
+      - { label: "Default Homepage Wheel (/)", name: "isDefault", widget: "boolean", default: false, required: false, hint: "If checked, this wheel is also served at the root URL /." }
+      - { label: "Wheel Headline", name: "headline", widget: "string", default: "SPIN TO WIN!" }
+      - { label: "Subheadline (optional)", name: "subheadline", widget: "string", required: false }
+      - { label: "Spin Button Text", name: "buttonLabel", widget: "string", default: "SPIN THE WHEEL" }
+      - { label: "Sound Effects Enabled by Default", name: "soundEnabledByDefault", widget: "boolean", default: true, required: false }
+      - { label: "Show Sound Toggle Button", name: "showSoundToggle", widget: "boolean", default: true, required: false }
+      - { label: "Auto-Reset Popup Timer (seconds)", name: "autoResetSeconds", widget: "number", value_type: "int", min: 0, max: 120, default: 0, required: false, hint: "Set > 0 to automatically close the win popup after N seconds (0 = stay open until tapped)." }
+      - { label: "Terms & Conditions Footer", name: "termsText", widget: "text", required: false, hint: "Multi-line T&Cs text shown at the bottom of the screen. Leave blank to use the Global Default T&Cs." }
+      - label: "Wheel Segments (4 to 12 equal-sized segments)"
+        label_singular: "Segment"
+        name: "segments"
+        widget: "list"
+        min: 4
+        max: 12
+        summary: "{{fields.label}} — Weight: {{fields.weight}} ({{fields.icon}})"
+        fields:
+          - { label: "Segment Label (on wheel)", name: "label", widget: "string", hint: "Keep short & punchy (e.g. 'FREE BREAKFAST', 'FREE UMBRELLA', 'TRY AGAIN')." }
+          - label: "Wheel Icon (Google Material Symbols Sharp)"
+            name: "icon"
+            widget: "select"
+            default: "redeem"
+            hint: "Choose a Google Material Symbols Sharp icon for the wheel and popup, or enter any icon name below in Custom Icon."
+            options:
+              - { label: "Breakfast / Sausage Roll (bakery_dining)", value: "bakery_dining" }
+              - { label: "Breakfast Plate (breakfast_dining)", value: "breakfast_dining" }
+              - { label: "Umbrella (umbrella)", value: "umbrella" }
+              - { label: "Coffee / Hot Drink (local_cafe)", value: "local_cafe" }
+              - { label: "Gift / Reward (redeem)", value: "redeem" }
+              - { label: "Gift Box / Card (card_giftcard)", value: "card_giftcard" }
+              - { label: "Placeholder / TBC (help)", value: "help" }
+              - { label: "Tools / Construction (construction)", value: "construction" }
+              - { label: "Handyman / Wrench (handyman)", value: "handyman" }
+              - { label: "Tape Measure / Ruler (straighten)", value: "straighten" }
+              - { label: "Trophy / Grand Prize (emoji_events)", value: "emoji_events" }
+              - { label: "Lightning / Flash Deal (bolt)", value: "bolt" }
+              - { label: "Star / Featured (star)", value: "star" }
+              - { label: "Pencil / Trade Stationery (edit)", value: "edit" }
+              - { label: "Shopping Bag (shopping_bag)", value: "shopping_bag" }
+              - { label: "Workwear / Apparel (checkroom)", value: "checkroom" }
+              - { label: "Celebration (celebration)", value: "celebration" }
+              - { label: "Sparkles / Special (auto_awesome)", value: "auto_awesome" }
+              - { label: "Verified / Guarantee (verified)", value: "verified" }
+              - { label: "Thumb Up (thumb_up)", value: "thumb_up" }
+              - { label: "Try Again / Refresh (refresh)", value: "refresh" }
+              - { label: "Smile / Friendly Miss (sentiment_satisfied)", value: "sentiment_satisfied" }
+              - { label: "Close / No Prize (close)", value: "close" }
+              - { label: "Drill / Hardware (hardware)", value: "hardware" }
+              - { label: "Build / Spanner (build)", value: "build" }
+              - { label: "Paint / Brush (format_paint)", value: "format_paint" }
+              - { label: "Lightbulb / Electrical (lightbulb)", value: "lightbulb" }
+              - { label: "Plumbing / Water (plumbing)", value: "plumbing" }
+              - { label: "Battery / Power (battery_charging_full)", value: "battery_charging_full" }
+              - { label: "Safety Helmet / PPE (engineering)", value: "engineering" }
+              - { label: "Storefront (storefront)", value: "storefront" }
+          - { label: "Custom Material Symbol Override (optional)", name: "customIcon", widget: "string", required: false, hint: "Optional: type any exact Google Material Symbols Sharp name (e.g. 'carpenter', 'electric_bolt', 'home_repair_service') to override the dropdown above." }
+          - { label: "Landing Chance Weight", name: "weight", widget: "number", value_type: "float", min: 0, step: 0.5, default: 10, hint: "Relative weight for landing probability (e.g. 2 = rare, 20 = common, 0 = never lands). All segments still look equal in size on the wheel!" }
+          - label: "Segment Background Color"
+            name: "color"
+            widget: "select"
+            default: "#1D28FF"
+            options:
+              - { label: "Screwfix Electric Blue (#1D28FF)", value: "#1D28FF" }
+              - { label: "Screwfix Navy (#0B1F3F)", value: "#0B1F3F" }
+              - { label: "Screwfix Red (#E31823)", value: "#E31823" }
+              - { label: "Crisp White (#FFFFFF)", value: "#FFFFFF" }
+              - { label: "Promo Gold (#F5B800)", value: "#F5B800" }
+              - { label: "Slate Blue (#234078)", value: "#234078" }
+          - label: "Segment Text & Icon Color"
+            name: "textColor"
+            widget: "select"
+            default: "auto"
+            options:
+              - { label: "Auto Contrast", value: "auto" }
+              - { label: "White (#FFFFFF)", value: "#FFFFFF" }
+              - { label: "Screwfix Navy (#0B1F3F)", value: "#0B1F3F" }
+          - { label: "Winning Segment?", name: "isWin", widget: "boolean", default: true, hint: "If true, triggers confetti and fanfare sound. Uncheck for 'Try Again' / 'Better Luck Next Time' segments." }
+          - { label: "Popup Title", name: "popupTitle", widget: "string", default: "CONGRATULATIONS!" }
+          - { label: "Popup Prize Headline", name: "popupPrizeHeadline", widget: "string", hint: "Main reward heading shown in the popup (e.g. 'You've won a Free Breakfast Treat!')." }
+          - { label: "Popup Message", name: "popupMessage", widget: "text", hint: "Instructions for claiming the reward in-store." }
+          - { label: "Popup Dismiss Button Text", name: "popupButtonText", widget: "string", default: "DONE" }
+
+  - name: "settings"
+    label: "Global Settings"
+    files:
+      - name: "general"
+        label: "General Tablet & Branding Settings"
+        file: "src/content/settings/general.json"
+        fields:
+          - { label: "Page Title", name: "siteTitle", widget: "string", default: "Screwfix Spin to Win" }
+          - { label: "Swipe / Tap Hint Text", name: "swipeHintText", widget: "string", default: "Tap the wheel, swipe to spin, or press the button" }
+          - { label: "Default Terms & Conditions Footer", name: "defaultTermsText", widget: "text", required: false, default: "One spin per customer. In-store promotion only. While stocks last. T&Cs apply." }

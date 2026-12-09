@@ -1,0 +1,20 @@
+---
+// Serves Decap CMS at /admin when trailingSlash: 'never' and build.format: 'file' are used
+---
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="robots" content="noindex" />
+		<link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
+		<title>Wheel CMS | Screwfix Spin to Win</title>
+	</head>
+	<body>
+		<script is:inline>
+			window.CMS_MANUAL_INIT = true;
+		</script>
+		<script is:inline src="https://unpkg.com/decap-cms@3.6.2/dist/decap-cms.js"></script>
+		<script is:inline src="/admin/cms.js"></script>
+	</body>
+</html>

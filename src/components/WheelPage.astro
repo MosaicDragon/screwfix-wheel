@@ -1,0 +1,272 @@
+---
+import ResultModal from './ResultModal.astro';
+import { clampSegments, type WheelPreset, type WheelRuntimeConfig } from '../lib/wheel-types';
+import '../styles/global.css';
+
+interface Props {
+	preset: WheelPreset;
+	siteTitle: string;
+	swipeHintText: string;
+	defaultTermsText: string;
+}
+
+const { preset, siteTitle, swipeHintText, defaultTermsText } = Astro.props;
+
+const runtimeConfig: WheelRuntimeConfig = {
+	headline: preset.headline || 'SPIN TO WIN!',
+	subheadline: preset.subheadline || '',
+	buttonLabel: preset.buttonLabel || 'SPIN THE WHEEL',
+	swipeHintText: swipeHintText || 'Tap the wheel, swipe to spin, or press the button',
+	termsText: (preset.termsText || defaultTermsText || '').trim(),
+	soundEnabled: preset.soundEnabledByDefault,
+	showSoundToggle: preset.showSoundToggle,
+	autoResetSeconds: preset.autoResetSeconds ?? 0,
+	segments: clampSegments(preset.segments),
+};
+
+const safeJson = (data: unknown) =>
+	JSON.stringify(data)
+		.replace(/</g, '\\u003c')
+		.replace(/>/g, '\\u003e')
+		.replace(/&/g, '\\u0026')
+		.replace(/\u2028/g, '\\u2028')
+		.replace(/\u2029/g, '\\u2029');
+
+const pageTitle = preset.name ? `${preset.name} | ${siteTitle}` : siteTitle;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700&family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@24,600,1,0&display=swap"
+		/>
+		<title>{pageTitle}</title>
+	</head>
+	<body class="kiosk-body">
+		<div class="kiosk-shell">
+			<header class="kiosk-topbar">
+				<div class="brand-group">
+					<img src="/images/screwfix-logo.png" alt="Screwfix" class="brand-logo" />
+				</div>
+
+				<div class="topbar-headline">{runtimeConfig.headline}</div>
+
+				<div class="topbar-controls">
+					{runtimeConfig.showSoundToggle && (
+						<button
+							id="sound-toggle-btn"
+							type="button"
+							class={`icon-btn chamfer-sm ${runtimeConfig.soundEnabled ? '' : 'is-muted'}`}
+							aria-label={runtimeConfig.soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+							title={runtimeConfig.soundEnabled ? 'Sound On' : 'Sound Muted'}
+						>
+							<span id="sound-toggle-icon" class="material-symbols-sharp" aria-hidden="true">
+								{runtimeConfig.soundEnabled ? 'volume_up' : 'volume_off'}
+							</span>
+						</button>
+					)}
+					<button id="fullscreen-btn" type="button" class="icon-btn chamfer-sm" aria-label="Toggle fullscreen" title="Fullscreen">
+						<span id="fullscreen-icon" class="material-symbols-sharp" aria-hidden="true">fullscreen</span>
+					</button>
+				</div>
+			</header>
+
+			<main class="kiosk-stage">
+				<section class="promo-panel">
+					<h1 class="promo-headline">{runtimeConfig.headline}</h1>
+					{runtimeConfig.subheadline && <p class="promo-subheadline">{runtimeConfig.subheadline}</p>}
+				</section>
+
+				<section class="wheel-panel" aria-label="Prize Wheel">
+					<div class="wheel-stage-box">
+						<svg id="wheel-pointer" class="wheel-pointer" viewBox="0 0 60 72" fill="none" aria-hidden="true">
+							<polygon points="8,4 52,4 58,12 58,28 30,68 2,28 2,12" fill="#E31823" stroke="#FFFFFF" stroke-width="4" />
+							<circle cx="30" cy="18" r="6" fill="#0B1F3F" stroke="#FFFFFF" stroke-width="2.5" />
+						</svg>
+						<canvas id="wheel-canvas" class="wheel-canvas" aria-label="Interactive Spin to Win Wheel"></canvas>
+					</div>
+				</section>
+
+				<section class="actions-panel">
+					<button id="spin-btn" type="button" class="spin-btn chamfer-md">
+						<span class="material-symbols-sharp" aria-hidden="true">casino</span>
+						<span>{runtimeConfig.buttonLabel}</span>
+					</button>
+					<div class="gesture-hint">
+						<span class="material-symbols-sharp" aria-hidden="true">swipe</span>
+						<span>{runtimeConfig.swipeHintText}</span>
+					</div>
+					{runtimeConfig.termsText && <p class="terms-note">{runtimeConfig.termsText}</p>}
+				</section>
+			</main>
+		</div>
+
+		<canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+		<ResultModal />
+
+		<script id="wheel-config-data" type="application/json" set:html={safeJson(runtimeConfig)}></script>
+
+		<script>
+			import { launchBrandConfetti } from '../lib/confetti';
+			import { createWheelAudio } from '../lib/wheel-audio';
+			import { createWheel } from '../lib/wheel-engine';
+			import { getIcon, type WheelRuntimeConfig, type WheelSegment } from '../lib/wheel-types';
+
+			const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
+			const configEl = $('wheel-config-data');
+			const canvas = $<HTMLCanvasElement>('wheel-canvas');
+
+			if (configEl && canvas) {
+				const config = JSON.parse(configEl.textContent || '{}') as WheelRuntimeConfig;
+				const audio = createWheelAudio(config.soundEnabled);
+
+				const confettiCanvas = $<HTMLCanvasElement>('confetti-canvas');
+				const pointerEl = $('wheel-pointer');
+				const spinBtn = $<HTMLButtonElement>('spin-btn');
+				const soundBtn = $('sound-toggle-btn');
+				const soundIcon = $('sound-toggle-icon');
+				const fsBtn = $('fullscreen-btn');
+				const fsIcon = $('fullscreen-icon');
+
+				const modal = $('result-modal');
+				const modalCard = $('modal-card');
+				const modalTitle = $('modal-title');
+				const modalIcon = $('modal-icon');
+				const modalPrize = $('modal-prize-headline');
+				const modalMsg = $('modal-message');
+				const closeBtn = $<HTMLButtonElement>('modal-close-btn');
+				const resetWrap = $('auto-reset-wrap');
+				const resetLabel = $('auto-reset-label');
+				const resetBar = $('auto-reset-bar');
+
+				let pointerTimer = 0;
+				let resetTimer = 0;
+				let resetTick = 0;
+
+				const bouncePointer = () => {
+					if (!pointerEl) return;
+					pointerEl.classList.add('is-deflected');
+					clearTimeout(pointerTimer);
+					pointerTimer = window.setTimeout(() => pointerEl.classList.remove('is-deflected'), 75);
+				};
+
+				const closeModal = () => {
+					clearTimeout(resetTimer);
+					clearInterval(resetTick);
+					modal?.classList.remove('is-open');
+					modal?.setAttribute('aria-hidden', 'true');
+				};
+
+				const openModal = (seg: WheelSegment) => {
+					if (!modal || !modalCard) return;
+
+					modalCard.classList.toggle('is-miss', !seg.isWin);
+					if (modalTitle) modalTitle.textContent = seg.popupTitle || (seg.isWin ? 'CONGRATULATIONS!' : 'BETTER LUCK NEXT TIME');
+					if (modalIcon) modalIcon.textContent = getIcon(seg);
+					if (modalPrize) modalPrize.textContent = seg.popupPrizeHeadline || seg.label;
+					if (modalMsg) modalMsg.textContent = seg.popupMessage || '';
+					if (closeBtn) closeBtn.textContent = seg.popupButtonText || 'DONE';
+
+					if (resetWrap && resetLabel && resetBar) {
+						if (config.autoResetSeconds > 0) {
+							let left = config.autoResetSeconds;
+							resetWrap.hidden = false;
+							resetLabel.textContent = `Auto-resetting in ${left}s...`;
+							resetBar.style.transition = 'none';
+							resetBar.style.transform = 'scaleX(1)';
+							requestAnimationFrame(() => {
+								resetBar.style.transition = `transform ${config.autoResetSeconds}s linear`;
+								resetBar.style.transform = 'scaleX(0)';
+							});
+							resetTick = window.setInterval(() => {
+								left = Math.max(0, left - 1);
+								resetLabel.textContent = `Auto-resetting in ${left}s...`;
+							}, 1000);
+							resetTimer = window.setTimeout(closeModal, config.autoResetSeconds * 1000);
+						} else {
+							resetWrap.hidden = true;
+						}
+					}
+
+					modal.classList.add('is-open');
+					modal.setAttribute('aria-hidden', 'false');
+
+					if (seg.isWin) {
+						audio.playWin();
+						if (confettiCanvas) launchBrandConfetti(confettiCanvas);
+					} else {
+						audio.playMiss();
+					}
+				};
+
+				const wheel = createWheel(canvas, config.segments, {
+					onSpinStart: () => {
+						audio.unlock();
+						closeModal();
+						canvas.classList.add('is-spinning');
+						if (spinBtn) spinBtn.disabled = true;
+					},
+					onPegHit: (speed) => {
+						bouncePointer();
+						audio.playTick(speed);
+					},
+					onSpinComplete: (seg) => {
+						canvas.classList.remove('is-spinning');
+						if (spinBtn) spinBtn.disabled = false;
+						openModal(seg);
+					},
+				});
+
+				spinBtn?.addEventListener('click', () => {
+					audio.unlock();
+					wheel.spin(1, 0.55);
+				});
+
+				soundBtn?.addEventListener('click', () => {
+					const next = !audio.isEnabled();
+					audio.setEnabled(next);
+					if (next) audio.unlock();
+					soundBtn.classList.toggle('is-muted', !next);
+					soundBtn.setAttribute('aria-label', next ? 'Mute sound effects' : 'Enable sound effects');
+					if (soundIcon) soundIcon.textContent = next ? 'volume_up' : 'volume_off';
+				});
+
+				fsBtn?.addEventListener('click', () => {
+					if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+					else document.exitFullscreen?.().catch(() => {});
+				});
+
+				document.addEventListener('fullscreenchange', () => {
+					if (fsIcon) fsIcon.textContent = document.fullscreenElement ? 'fullscreen_exit' : 'fullscreen';
+				});
+
+				closeBtn?.addEventListener('click', closeModal);
+				modal?.addEventListener('click', (e) => {
+					if (e.target === modal) closeModal();
+				});
+
+				document.addEventListener('keydown', (e) => {
+					const open = modal?.classList.contains('is-open');
+					if (e.key === 'Escape' && open) return closeModal();
+					if ((e.key === ' ' || e.key === 'Enter') && !open) {
+						const tag = document.activeElement?.tagName;
+						if (tag !== 'BUTTON' && tag !== 'A') {
+							e.preventDefault();
+							audio.unlock();
+							wheel.spin(1, 0.55);
+						}
+					}
+				});
+			}
+		</script>
+	</body>
+</html>
